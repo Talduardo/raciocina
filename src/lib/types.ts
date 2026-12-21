@@ -1,5 +1,6 @@
 export type Role = "p" | "a";
-export type User = { id: string; nome: string; email: string; senha: string; role: Role };
+export type Consent = { v: string; em: string; treino: boolean; resp?: string };
+export type User = { id: string; nome: string; email: string; senha: string; role: Role; consent?: Consent };
 export type Turma = { id: string; prof: string; nome: string; disc: string; desc: string; per: string; nivel: string; cod: string; status: "Ativa" | "Pausada" | "Arquivada" };
 export type Material = { id: string; t: string; titulo: string; desc: string; tipo: "Texto" | "Link" | "Arquivo"; assunto: string; vis: "Publicado" | "Rascunho"; txt: string; arq: string };
 export type Modo = "Estudo orientado" | "Conversa livre" | "Sem IA";

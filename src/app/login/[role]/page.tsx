@@ -25,6 +25,7 @@ export default function Login() {
             <TextField name="email" type="email" label="E-mail" required /><TextField name="senha" type="password" label="Senha" required />
             {!P && <TextField name="codigo" label="Código da turma (opcional)" />}
             <Button type="submit" variant="contained" color={P ? "primary" : "secondary"} size="large" disabled={!ready}>{P ? "Entrar" : "Entrar na turma"}</Button>
+            <Alert severity="info" icon={false} sx={{ fontSize: 12 }}>Ao entrar pela primeira vez, você verá um aviso e precisará autorizar o uso dos seus dados para treinar o Raciocina.</Alert>
             <Alert severity="warning" icon={false} sx={{ fontSize: 12 }}>Demonstração: {P ? "prof@raciocina.dev" : "joao@raciocina.dev"} / senha123</Alert>
             <Stack direction="row" justifyContent="space-between" flexWrap="wrap">
               <Button size="small" onClick={() => setInfo("Recuperação de senha em breve.")}>Esqueceu a senha?</Button>

@@ -15,6 +15,7 @@ import Bulb from "@mui/icons-material/LightbulbOutlined";
 import Cog from "@mui/icons-material/SettingsOutlined";
 import Bot from "@mui/icons-material/SmartToyOutlined";
 import Chat from "@mui/icons-material/ChatBubbleOutline";
+import Lock from "@mui/icons-material/LockOutlined";
 import Out from "@mui/icons-material/Logout";
 import Logo from "./Logo";
 import { useStore } from "@/lib/store";
@@ -27,8 +28,8 @@ export default function Shell({ role, children }: { role?: Role; children: React
   const P = (role ?? me.role) === "p", cur = db.turmas.find((t) => t.id === db.cur && t.prof === me.id)?.id ?? db.turmas.find((t) => t.prof === me.id)?.id;
   const tl = (s: string) => (cur ? `/professor/turmas/${cur}/${s}` : "/professor/turmas");
   const items = P
-    ? [["Dashboard", "/professor", <Home key="1" />], ["Minhas Turmas", "/professor/turmas", <Groups key="2" />], ["Atividades", tl("atividades"), <Task key="3" />], ["Materiais", tl("materiais"), <Folder key="4" />], ["Métricas", tl("metricas"), <Chart key="5" />], ["Recomendações", tl("recomendacoes"), <Bulb key="6" />], ["Configurações", "/professor/configuracoes", <Cog key="7" />]]
-    : [["Início", "/aluno", <Home key="1" />], ["Atividades", "/aluno/atividades", <Task key="2" />], ["Estudo orientado", oriHref(db, me.id), <Bot key="3" />], ["Conversa livre", "/aluno/conversa", <Chat key="4" />]];
+    ? [["Dashboard", "/professor", <Home key="1" />], ["Minhas Turmas", "/professor/turmas", <Groups key="2" />], ["Atividades", tl("atividades"), <Task key="3" />], ["Materiais", tl("materiais"), <Folder key="4" />], ["Métricas", tl("metricas"), <Chart key="5" />], ["Recomendações", tl("recomendacoes"), <Bulb key="6" />], ["Configurações", "/professor/configuracoes", <Cog key="7" />], ["Privacidade", "/consentimento", <Lock key="8" />]]
+    : [["Início", "/aluno", <Home key="1" />], ["Atividades", "/aluno/atividades", <Task key="2" />], ["Estudo orientado", oriHref(db, me.id), <Bot key="3" />], ["Conversa livre", "/aluno/conversa", <Chat key="4" />], ["Privacidade", "/consentimento", <Lock key="5" />]];
   const best = items.filter(([, h]) => path === h || path.startsWith(h + "/")).sort((a, b) => (b[1] as string).length - (a[1] as string).length)[0]?.[1];
   const pend = P ? db.recs.filter((x) => x.st === "pendente").length : myAts(db, me.id).filter((a) => !sent(db, a.id, me.id)).length;
   const nav = (

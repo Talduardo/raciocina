@@ -8,7 +8,7 @@ export interface Tutor { reply(i: TutorInput): Promise<string> }
 export function systemPrompt(i: TutorInput) {
   const base = "Você é o tutor do Raciocina. Responda em português, de forma curta e didática, usando APENAS os materiais quando possível; se algo não estiver neles, avise que é uma explicação geral.";
   const guia = i.modo === "Estudo orientado" ? `Modo estudo orientado, etapa ${i.etapa} de 7 (${ETAPAS[Math.min(i.etapa, 7) - 1]}). Faça perguntas e dicas graduais. Nunca entregue a resposta final.` : "Modo conversa livre: responda dúvidas com clareza.";
-  return [base, guia, i.atividade ? `Atividade: ${i.atividade.desc}` : "", "Materiais:", ...i.materiais.map((m) => `## ${m.titulo}\n${m.txt}`)].filter(Boolean).join("\n");
+  return [base, guia, i.atividade ? `Atividade: ${i.atividade.desc}` : "", "Materiais:", ..."Cite a fonte de cada afirmação com [1], [2], conforme o número do material.", ...i.materiais.map((m, k) => `[${k + 1}] ${m.titulo}\n${m.txt}`)].filter(Boolean).join("\n");
 }
 
 const simulado: Tutor = {

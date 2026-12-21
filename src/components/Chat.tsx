@@ -4,6 +4,7 @@ import SendIcon from "@mui/icons-material/Send";
 import { useEffect, useRef, useState } from "react";
 import { ETAPAS, tutor } from "@/lib/ai";
 import { uid, useStore } from "@/lib/store";
+import { AVISO_CHAT } from "@/lib/consent";
 import type { Atividade } from "@/lib/types";
 /** Chat compartilhado: estudo orientado (com atividade) e conversa livre (sem atividade). */
 export default function Chat({ sk, t, at, first }: { sk: string; t: string; at?: Atividade; first: string }) {
@@ -28,7 +29,7 @@ export default function Chat({ sk, t, at, first }: { sk: string; t: string; at?:
   return (
     <Box>
       {o && <Box sx={{ overflowX: "auto", pb: 1 }}><Stepper activeStep={Math.min(n, 7)} alternativeLabel sx={{ minWidth: 640 }}>{ETAPAS.map((e) => <Step key={e}><StepLabel>{e}</StepLabel></Step>)}</Stepper></Box>}
-      <Alert severity="info" sx={{ my: 2 }}>IA em modo simulado. Suas conversas ficam registradas.</Alert>
+      <Alert severity="info" sx={{ my: 2 }}>IA em modo simulado. {me!.consent?.treino ? AVISO_CHAT : "Suas conversas ficam registradas."}</Alert>
       <Stack spacing={1.5} mb={2}>
         {s.msgs.map((m, i) => <Paper key={i} variant="outlined" sx={{ p: 1.5, px: 2, maxWidth: { xs: "92%", md: "75%" }, alignSelf: m.r === "a" ? "flex-end" : "flex-start", whiteSpace: "pre-wrap", overflowWrap: "anywhere", borderRadius: 4, ...(m.r === "a" && { bgcolor: "primary.main", color: "#fff", borderColor: "primary.main" }) }}>{m.x}</Paper>)}
         {typing && <Paper variant="outlined" sx={{ p: 1.5, px: 2, alignSelf: "flex-start", borderRadius: 4, color: "text.secondary" }}>Digitando...</Paper>}

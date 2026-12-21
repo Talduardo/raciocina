@@ -95,26 +95,16 @@ Decisões principais:
 `User` (professor ou aluno) · `Turma` · matrícula (`en`) · `Material` · `Atividade` (modo de IA, prazo, status) · `Entrega` (rascunho ou enviada) · `Sessao` (mensagens do estudo ou da conversa) · `Criterio` · `Rec` (recomendação e decisão). Definições em `src/lib/types.ts`.
 
 ## Conectar sua LLM
-O tutor funciona hoje em modo **simulado**. Para usar uma LLM:
+O tutor roda em modo **simulado** por padrão. Com `NEXT_PUBLIC_AI_MODE=api`, o chat chama `POST /api/tutor`, que fala com qualquer servidor **compatível com a API OpenAI** (Ollama, llama.cpp, vLLM, LM Studio). Entrada: `TutorInput` (`src/lib/ai.ts`); saída: `{ "texto": "..." }`. O prompt já pede citações `[1]`, `[2]` e nunca envia nome ou e-mail do aluno.
 
-1. Defina `NEXT_PUBLIC_AI_MODE=api` em `.env.local` (e nas variáveis da Netlify). O chat passa a chamar `POST /api/tutor`.
-2. Implemente `src/app/api/tutor/route.ts`. A entrada é um `TutorInput` (`modo`, `etapa`, `atividade`, `materiais`, `historico`, `pergunta`) e a saída deve ser `{ "texto": "..." }`. O prompt de sistema já vem pronto em `systemPrompt(input)`.
-3. Guarde a chave **somente no servidor** (`LLM_API_KEY`, sem prefixo `NEXT_PUBLIC_`).
+### Opção gratuita: modelo aberto na sua própria máquina (Ollama)
+1. Instale o [Ollama](https://ollama.com) na máquina que ficará ligada e baixe um modelo, por exemplo `ollama pull qwen3:8b` (cerca de 7 GB de VRAM em quantização 4 bits). Confira a licença do modelo.
+2. Teste: `curl http://localhost:11434/v1/models`.
+3. Exponha a máquina com um túnel seguro (por exemplo Cloudflare Tunnel; confira os termos do plano gratuito) e **proteja o acesso** com chave ou Cloudflare Access. Nunca abra a porta 11434 direto na internet.
+4. Na Netlify, defina `NEXT_PUBLIC_AI_MODE=api`, `LLM_BASE_URL` (URL do túnel terminando em `/v1`), `LLM_MODEL` e, se houver, `LLM_API_KEY`. Faça um novo deploy.
+5. Para uso contínuo: desative suspensão da máquina, configure o Ollama para iniciar com o sistema e considere nobreak. Ajuste `OLLAMA_NUM_PARALLEL` e faça um teste de carga com a turma.
 
-Exemplo com a API de mensagens da Anthropic (ajuste para o seu provedor e modelo):
-```ts
-const r = await fetch("https://api.anthropic.com/v1/messages", {
-  method: "POST",
-  headers: { "content-type": "application/json", "x-api-key": process.env.LLM_API_KEY!, "anthropic-version": "2023-06-01" },
-  body: JSON.stringify({
-    model: process.env.LLM_MODEL, max_tokens: 700, system,
-    messages: input.historico.slice(-12).map((m) => ({ role: m.r === "ia" ? "assistant" : "user", content: m.x })),
-  }),
-});
-const d = await r.json();
-return NextResponse.json({ texto: d.content?.[0]?.text ?? "" });
-```
-Recomendações de produto: validar a entrada, limitar tamanho do histórico, aplicar limite de uso por usuário e não registrar dados pessoais em logs.
+Limites do protótipo: a rota `/api/tutor` é pública até existir login real no servidor, as respostas têm limite de 25 s e modelos pequenos erram mais que modelos grandes (avalie citações e se o tutor entrega a resposta final).
 
 ## Publicar na Netlify
 O projeto usa o runtime oficial do Next.js na Netlify (`netlify.toml` já inclui o plugin).
@@ -124,6 +114,15 @@ O projeto usa o runtime oficial do Next.js na Netlify (`netlify.toml` já inclui
 4. Em **Site configuration > Environment variables**, adicione `NEXT_PUBLIC_AI_MODE` e, quando integrar a LLM, `LLM_API_KEY` e `LLM_MODEL`.
 
 Observação: arrastar a pasta em *Netlify Drop* **não** funciona para este projeto, porque ele não é um site estático.
+
+## Privacidade e consentimento
+No primeiro acesso, qualquer usuário vê um aviso (`/consentimento`) de que seus dados poderão ser usados para treinar e melhorar o Raciocina e precisa autorizar para continuar. Alunos (menores) informam o nome do responsável legal. A página também permite **revogar** a autorização (menu Privacidade). Textos e opções ficam em `src/lib/consent.ts`; preencha `CONTROLADOR` com os dados reais.
+
+Pontos de atenção (não é aconselhamento jurídico; revise com um advogado antes de usar com pessoas reais):
+- A LGPD exige, para dados de crianças, consentimento específico e em destaque de pelo menos um dos pais ou do responsável legal, e o ECA Digital (em vigor desde 17/03/2026) reforça a proteção de menores em serviços digitais. Uma caixa de seleção não comprova quem é o responsável.
+- Consentimento deve ser livre, informado e para finalidade determinada. Condicionar o uso da plataforma à autorização de treinamento (`TREINO_OBRIGATORIO = true`) é a parte mais arriscada, sobretudo com menores. Mudar para `false` torna a autorização de treinamento opcional, com a plataforma funcionando nos dois casos.
+- A ANPD já agiu contra o uso de dados de menores para treinar IA em outras plataformas.
+- Neste protótipo o registro do consentimento fica só no navegador. Em produção, grave no servidor: usuário, responsável, versão do texto, data e revogação.
 
 ## Limitações do protótipo
 - Os dados ficam no navegador de cada visitante; nada é compartilhado entre professor e alunos.
