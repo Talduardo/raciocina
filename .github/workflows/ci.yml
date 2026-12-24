@@ -1,0 +1,51 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+  convencoes:
+    name: Convencoes
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validar título do PR e nome da branch
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          tipos='feat|fix|chore|docs|test|refactor|ci'
+          if ! echo "$TITULO" | grep -Eq "^($tipos)(\([a-z0-9-]+\))?: .{3,}$"; then
+            echo "Título do PR inválido: $TITULO"
+            echo "Use: tipo(escopo): descrição. Exemplo: feat(auth): adiciona login (F1-02C)"
+            exit 1
+          fi
+          if ! echo "$BRANCH" | grep -Eq "^($tipos)/[A-Za-z0-9._-]+$"; then
+            echo "Nome de branch inválido: $BRANCH"
+            echo "Use: tipo/descricao-curta. Exemplo: feat/F1-02C-autenticacao"
+            exit 1
+          fi

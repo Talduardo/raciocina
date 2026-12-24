@@ -59,6 +59,12 @@ npm run build && npm start   # produção local
 npm run typecheck
 ```
 
+## Fluxo de trabalho (GitHub)
+A branch `main` é protegida: todo código entra por Pull Request, com 1 aprovação da outra pessoa e CI verde (`npm ci`, `typecheck` e `build`). Branches, commits, PRs e revisão estão descritos em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Proteger a main
+Em **Settings > Rules > Rulesets > New branch ruleset** (alvo: branch padrão), ative: exigir Pull Request com 1 aprovação, descartar aprovações antigas ao novo push, exigir resolução de comentários, exigir os checks `CI` e `Convencoes`, bloquear force push e bloquear exclusão. Em **Settings > General > Pull Requests**, deixe só *Squash merging* e ative *Automatically delete head branches*. Alternativa: `bash scripts/proteger-main.sh` (requer GitHub CLI e permissão de administrador). Regras de proteção em repositório **privado** exigem um plano pago do GitHub; no plano gratuito só funcionam em repositório público.
+
 ## Contas de demonstração
 Senha de todas: `senha123`
 

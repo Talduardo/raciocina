@@ -21,6 +21,14 @@ fi
 branch=$(git branch --show-current)
 [ -n "$branch" ] || { echo "Nenhuma branch ativa."; exit 1; }
 
+# A main é protegida: o código entra por Pull Request. Para o primeiro envio do repositório: PERMITIR_MAIN=1 bash enviar-github.sh "mensagem"
+if { [ "$branch" = "main" ] || [ "$branch" = "master" ]; } && [ "${PERMITIR_MAIN:-0}" != "1" ]; then
+  echo "Você está na branch $branch, que é protegida. Crie uma branch de trabalho:"
+  echo "  git switch -c feat/F1-02C-descricao-curta"
+  echo "Depois rode este script de novo e abra o Pull Request no GitHub."
+  exit 1
+fi
+
 git add -A
 
 # Segurança: nunca enviar segredos nem node_modules
@@ -52,4 +60,8 @@ if ! git push -u origin "$branch"; then
   echo "O envio falhou. Se o GitHub tem mudanças que você não tem, rode: git pull --rebase origin $branch  e tente de novo."
   exit 1
 fi
-echo "Pronto! Código enviado. A Netlify fará o deploy automaticamente."
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  echo "Pronto! Código enviado. A Netlify fará o deploy automaticamente."
+else
+  echo "Pronto! Branch enviada. Abra o Pull Request no GitHub (título no formato tipo(escopo): descrição) e preencha o modelo."
+fi
